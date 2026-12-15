@@ -1,10 +1,14 @@
 import axios from 'axios';
 
 const envUrl = import.meta.env.VITE_API_URL;
-const fallback = typeof window !== 'undefined'
-  ? `${window.location.protocol}//${window.location.hostname}:5001/api`
-  : 'http://localhost:5001/api';
-const API_URL = envUrl || fallback;
+function defaultApi() {
+  if (typeof window === 'undefined') return '/api';
+  // if running on vite dev port, talk to backend port directly
+  if (window.location.port === '5173') return `${window.location.protocol}//${window.location.hostname}:5001/api`;
+  // same-origin (production / single-server deploy / tunnel)
+  return '/api';
+}
+const API_URL = envUrl || defaultApi();
 
 export const api = axios.create({
   baseURL: API_URL,

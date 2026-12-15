@@ -14,6 +14,7 @@ const userSchema = new Schema(
       match: /^[a-z0-9_\.]+$/,
     },
     email: { type: String, required: true, unique: true, trim: true, lowercase: true },
+    phone: { type: String, unique: true, sparse: true, trim: true, default: undefined },
     passwordHash: { type: String, required: true },
     displayName: { type: String, trim: true, maxlength: 50, default: '' },
     bio: { type: String, trim: true, maxlength: 280, default: '' },

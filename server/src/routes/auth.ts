@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { User } from '../models/User.js';
@@ -6,6 +7,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { AppError } from '../utils/AppError.js';
 import { signToken, setAuthCookie, clearAuthCookie } from '../utils/authToken.js';
 import { requireAuth, AuthRequest } from '../middleware/auth.js';
+import { OtpCode } from '../models/OtpCode.js';
 
 const router = Router();
 
@@ -105,12 +107,118 @@ router.patch(
   })
 );
 
+
+function normalizePhone(phone: string) {
+  const p = phone.replace(/[\s\-()]/g, '').trim();
+  const digits = p.startsWith('+') ? p.slice(1) : p;
+  if (!/^\d{10,15}$/.test(digits)) throw new AppError('Enter a valid mobile number with country code, e.g. +919876543210', 400);
+  return `+${digits}`;
+}
+function hashOtp(phone: string, code: string) {
+  return crypto.createHash('sha256').update(`${phone}:${code}:${process.env.JWT_SECRET || 'moodly'}`).digest('hex');
+}
+function makeCode() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+const sendOtpSchema = z.object({ phone: z.string().min(8).max(20) });
+router.post(
+  '/otp/send',
+  asyncHandler(async (req, res) => {
+    const { phone: raw } = sendOtpSchema.parse(req.body);
+    const phone = normalizePhone(raw);
+    const recent = await OtpCode.findOne({ phone, createdAt: { $gt: new Date(Date.now() - 60 * 1000) }, usedAt: null });
+    if (recent) throw new AppError('Please wait a minute before requesting another OTP', 429);
+
+    const code = makeCode();
+    const codeHash = hashOtp(phone, code);
+    await OtpCode.create({ phone, codeHash, expiresAt: new Date(Date.now() + 10 * 60 * 1000), purpose: 'login' });
+
+    // SMS provider hook (Twilio) - if env present
+    const sid = process.env.TWILIO_ACCOUNT_SID;
+    const token = process.env.TWILIO_AUTH_TOKEN;
+    const from = process.env.TWILIO_PHONE_NUMBER;
+    let sent = false;
+    if (sid && token && from) {
+      const body = new URLSearchParams({ To: phone, From: from, Body: `Your Moodly OTP is ${code}. It expires in 10 minutes.` });
+      const resp = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
+        method: 'POST',
+        headers: { Authorization: 'Basic ' + Buffer.from(`${sid}:${token}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' },
+        body,
+      });
+      if (!resp.ok) {
+        const t = await resp.text();
+        console.error('Twilio error', t);
+        throw new AppError('Could not send OTP SMS. Please try again.', 502);
+      }
+      sent = true;
+    }
+
+    const devMode = process.env.OTP_DEV_MODE === 'true' || (!sid && process.env.NODE_ENV !== 'production');
+    console.log(`[OTP] ${phone} -> ${code} (sent=${sent}, devMode=${devMode})`);
+    res.json({ ok: true, message: sent ? 'OTP sent to your mobile number.' : 'OTP generated.', ...(devMode ? { devOtp: code } : {}) });
+  })
+);
+
+const verifyOtpSchema = z.object({
+  phone: z.string().min(8).max(20),
+  code: z.string().min(4).max(8),
+  fullName: z.string().min(2).max(80).optional(),
+  username: z.string().min(3).max(30).regex(/^[a-z0-9_\.]+$/).optional(),
+});
+router.post(
+  '/otp/verify',
+  asyncHandler(async (req, res) => {
+    const data = verifyOtpSchema.parse(req.body);
+    const phone = normalizePhone(data.phone);
+    const record = await OtpCode.findOne({ phone, usedAt: null }).sort({ createdAt: -1 });
+    if (!record) throw new AppError('OTP not found. Please request a new one.', 400);
+    if (record.expiresAt < new Date()) throw new AppError('OTP expired. Please request a new one.', 400);
+    if (record.attempts >= 5) throw new AppError('Too many attempts. Please request a new OTP.', 429);
+
+    const ok = record.codeHash === hashOtp(phone, data.code.trim());
+    if (!ok) {
+      record.attempts += 1;
+      await record.save();
+      throw new AppError('Invalid OTP', 400);
+    }
+    record.usedAt = new Date();
+    await record.save();
+
+    let user = await User.findOne({ phone });
+    let isNew = false;
+    if (!user) {
+      isNew = true;
+      const baseName = (data.fullName || 'Moodly User').trim();
+      let username = (data.username || `user${phone.replace(/\D/g, '').slice(-6)}${Math.floor(Math.random()*90+10)}`).toLowerCase();
+      // ensure unique username/email
+      if (await User.findOne({ username })) username = `${username}${Math.floor(Math.random()*900+100)}`;
+      const email = `phone_${phone.replace(/\D/g, '')}@moodly.local`;
+      const passwordHash = await bcrypt.hash(crypto.randomBytes(16).toString('hex'), 10);
+      user = await User.create({
+        fullName: baseName,
+        username,
+        email: (await User.findOne({ email })) ? `phone_${phone.replace(/\D/g, '')}_${Date.now()}@moodly.local` : email,
+        phone,
+        passwordHash,
+        displayName: baseName,
+        profileCompleted: false,
+      });
+    }
+
+    const token = signToken(user._id.toString());
+    setAuthCookie(res, token);
+    res.json({ user: sanitizeUser(user), isNew });
+  })
+);
+
 export function sanitizeUser(user: any) {
   return {
     id: user._id.toString(),
     fullName: user.fullName,
     username: user.username,
     email: user.email,
+    phone: user.phone || '',
     displayName: user.displayName || user.fullName,
     bio: user.bio || '',
     avatarUrl: user.avatarUrl || '',

@@ -77,6 +77,16 @@ export function createApp() {
   app.use('/api/dashboard', dashboardRoutes);
   app.use('/api/chat', chatRoutes);
 
+  // Serve built client (single-origin deploy)
+  const clientDist = path.resolve('../client/dist');
+  app.use(express.static(clientDist));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
+    res.sendFile(path.join(clientDist, 'index.html'), (err) => {
+      if (err) next();
+    });
+  });
+
   app.use((req, res) => {
     res.status(404).json({ message: `Not found: ${req.method} ${req.path}` });
   });
