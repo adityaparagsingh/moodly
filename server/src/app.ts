@@ -1,0 +1,71 @@
+import express from 'express';
+import path from 'path';
+import cors from 'cors';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import morgan from 'morgan';
+import rateLimit from 'express-rate-limit';
+import mongoSanitize from 'express-mongo-sanitize';
+import { env } from './config/env.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import authRoutes from './routes/auth.js';
+import userRoutes from './routes/users.js';
+import friendRoutes from './routes/friends.js';
+import roomRoutes from './routes/rooms.js';
+import ratingRoutes from './routes/ratings.js';
+import memoryRoutes from './routes/memories.js';
+import stickerRoutes from './routes/stickers.js';
+import notificationRoutes from './routes/notifications.js';
+import streakRoutes from './routes/streaks.js';
+import dashboardRoutes from './routes/dashboard.js';
+
+export function createApp() {
+  const app = express();
+
+  app.set('trust proxy', 1);
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: env.CLIENT_URL,
+      credentials: true,
+    })
+  );
+  app.use(express.json({ limit: '1mb' }));
+  app.use(cookieParser());
+  app.use(mongoSanitize());
+  if (env.NODE_ENV !== 'test') app.use(morgan('dev'));
+
+  app.use(
+    '/api/',
+    rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: 300,
+      standardHeaders: true,
+      legacyHeaders: false,
+    })
+  );
+
+  app.use('/uploads', express.static(path.resolve('uploads')));
+
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true, name: 'Moodly API', ts: new Date().toISOString() });
+  });
+
+  app.use('/api/auth', authRoutes);
+  app.use('/api/users', userRoutes);
+  app.use('/api/friends', friendRoutes);
+  app.use('/api/rooms', roomRoutes);
+  app.use('/api/ratings', ratingRoutes);
+  app.use('/api/memories', memoryRoutes);
+  app.use('/api/stickers', stickerRoutes);
+  app.use('/api/notifications', notificationRoutes);
+  app.use('/api/streaks', streakRoutes);
+  app.use('/api/dashboard', dashboardRoutes);
+
+  app.use((req, res) => {
+    res.status(404).json({ message: `Not found: ${req.method} ${req.path}` });
+  });
+
+  app.use(errorHandler);
+  return app;
+}

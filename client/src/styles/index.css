@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #292334;
+  background: #FAF8FD;
+  font-family: 'Nunito', system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #FAF8FD;
+}
+
+* { box-sizing: border-box; }
+
+.gradient-hero {
+  background: radial-gradient(ellipse at top left, #EDE3FA 0%, #FAF8FD 40%, #F8DCEB 100%);
+}
+
+.card {
+  @apply bg-white rounded-2xl shadow-card border border-lavender-light/60;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-lavender-dark px-5 py-3 font-semibold text-white transition hover:bg-lavender hover:shadow-soft disabled:opacity-60 disabled:cursor-not-allowed;
+}
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-lavender-light px-5 py-3 font-semibold text-lavender-dark transition hover:bg-lavender/30;
+}
+.input {
+  @apply w-full rounded-2xl border border-lavender-light bg-white px-4 py-3 text-ink outline-none transition focus:border-lavender focus:ring-2 focus:ring-lavender/30;
+}
+.label { @apply mb-1.5 block text-sm font-semibold text-ink/80; }
+
+/* cute animations */
+@keyframes floaty {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.floaty { animation: floaty 3.5s ease-in-out infinite; }
+.pop-in { animation: popIn .35s ease-out both; }
+.card { transition: transform .18s ease, box-shadow .18s ease; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 10px 35px rgba(118,82,168,0.14); }
+.btn-primary, .btn-secondary { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+.btn-primary:hover, .btn-secondary:hover { transform: translateY(-1px); }
+.btn-primary:active, .btn-secondary:active { transform: translateY(0px) scale(0.99); }
