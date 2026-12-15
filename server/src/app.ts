@@ -37,6 +37,7 @@ export function createApp() {
           if (isLocal) return cb(null, true);
           const host = u.hostname;
           if (host.endsWith('.vercel.app')) return cb(null, true);
+          if (host.endsWith('.loca.lt') || host.endsWith('.trycloudflare.com') || host.endsWith('.ngrok-free.app')) return cb(null, true);
         } catch {}
         return cb(null, false);
       },
