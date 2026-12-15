@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api, getErrorMessage } from '@/lib/api';
 import { Avatar } from '@/components/Avatar';
 import { LoadingScreen } from '@/components/Loading';
@@ -131,9 +132,10 @@ export function FriendsPage() {
               <div key={f.id} className="flex items-center gap-3 p-3 rounded-2xl bg-lavender-bg">
                 <Avatar name={f.displayName || f.username} src={f.avatarUrl} />
                 <div className="flex-1 min-w-0">
-                  <div className="font-bold truncate">{f.displayName}</div>
+                  <Link to={`/app/u/${f.username}`} className="font-bold truncate hover:text-lavender-dark block">{f.displayName}</Link>
                   <div className="text-xs text-ink/50">@{f.username}</div>
                 </div>
+                <Link to={`/app/chat?user=${f.id}`} className="text-xs font-bold text-lavender-dark bg-white px-3 py-2 rounded-full">Chat</Link>
                 <button onClick={() => removeFriend(f.id)} className="p-2 rounded-full hover:bg-red-50 text-ink/40 hover:text-red-500" title="Remove friend"><Trash2 size={16} /></button>
               </div>
             ))}

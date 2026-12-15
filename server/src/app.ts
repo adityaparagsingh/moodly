@@ -18,15 +18,28 @@ import stickerRoutes from './routes/stickers.js';
 import notificationRoutes from './routes/notifications.js';
 import streakRoutes from './routes/streaks.js';
 import dashboardRoutes from './routes/dashboard.js';
+import chatRoutes from './routes/chat.js';
 
 export function createApp() {
   const app = express();
 
   app.set('trust proxy', 1);
   app.use(helmet());
+  const allowedOrigins = env.CLIENT_URL.split(',').map((s) => s.trim()).filter(Boolean);
   app.use(
     cors({
-      origin: env.CLIENT_URL,
+      origin: (origin, cb) => {
+        if (!origin) return cb(null, true); // mobile apps / curl
+        if (allowedOrigins.includes(origin)) return cb(null, true);
+        try {
+          const u = new URL(origin);
+          const isLocal = ['localhost', '127.0.0.1', '0.0.0.0'].includes(u.hostname);
+          if (isLocal) return cb(null, true);
+          const host = u.hostname;
+          if (host.endsWith('.vercel.app')) return cb(null, true);
+        } catch {}
+        return cb(null, false);
+      },
       credentials: true,
     })
   );
@@ -61,6 +74,7 @@ export function createApp() {
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/streaks', streakRoutes);
   app.use('/api/dashboard', dashboardRoutes);
+  app.use('/api/chat', chatRoutes);
 
   app.use((req, res) => {
     res.status(404).json({ message: `Not found: ${req.method} ${req.path}` });

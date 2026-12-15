@@ -56,6 +56,21 @@ router.post(
 );
 
 router.get(
+  '/:username/profile',
+  asyncHandler(async (req: AuthRequest, res) => {
+    const user = await User.findOne({ username: req.params.username.toLowerCase() });
+    if (!user) throw new AppError('User not found', 404);
+    const Friendship = (await import('../models/Friendship.js')).Friendship;
+    const friendships = await Friendship.find({ users: user._id }).populate('users', 'fullName username displayName avatarUrl bio');
+    const friends = friendships.map((f: any) => {
+      const other = f.users.find((u: any) => u._id.toString() !== user._id.toString());
+      return other ? sanitizeUser(other) : null;
+    }).filter(Boolean);
+    res.json({ user: sanitizeUser(user), friendsCount: friends.length, friends: friends.slice(0, 12) });
+  })
+);
+
+router.get(
   '/:username',
   asyncHandler(async (req: AuthRequest, res) => {
     const user = await User.findOne({ username: req.params.username.toLowerCase() });

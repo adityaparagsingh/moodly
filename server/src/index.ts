@@ -28,7 +28,7 @@ async function main() {
   // make io accessible to routes if needed later
   app.set('io', io);
 
-  server.listen(env.PORT, () => {
+  server.listen(env.PORT, '0.0.0.0', () => {
     console.log(`🚀 Moodly API running on http://localhost:${env.PORT}`);
   });
 

@@ -17,6 +17,8 @@ import { MemoriesPage } from './pages/MemoriesPage';
 import { StickersPage } from './pages/StickersPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { ChatPage } from './pages/ChatPage';
+import { UserProfilePage } from './pages/UserProfilePage';
 
 function Protected({ children }: { children: React.ReactElement }) {
   const { user, loading } = useAuth();
@@ -44,6 +46,8 @@ export default function App() {
       <Route path="/app" element={<Protected><AppLayout /></Protected>}>
         <Route index element={<DashboardPage />} />
         <Route path="friends" element={<FriendsPage />} />
+        <Route path="chat" element={<ChatPage />} />
+        <Route path="u/:username" element={<UserProfilePage />} />
         <Route path="rooms" element={<RoomsPage />} />
         <Route path="rooms/:roomId" element={<RoomDetailPage />} />
         <Route path="rooms/:roomId/history" element={<RoomHistoryPage />} />

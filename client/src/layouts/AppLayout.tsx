@@ -8,6 +8,7 @@ const nav = [
   { to: '/app', label: 'Dashboard', icon: Home, end: true },
   { to: '/app/rooms', label: 'Rooms', icon: DoorOpen },
   { to: '/app/friends', label: 'Friends', icon: Users },
+  { to: '/app/chat', label: 'Chat', icon: Heart },
   { to: '/app/memories', label: 'Friendship Jar', icon: BookHeart },
   { to: '/app/stickers', label: 'My Stickers', icon: SmilePlus },
   { to: '/app/notifications', label: 'Notifications', icon: Bell },
@@ -85,7 +86,7 @@ export function AppLayout() {
       </div>
 
       <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-lavender-light px-2 py-2 grid grid-cols-5 gap-1 z-30">
-        {nav.filter((n) => ['Dashboard','Rooms','Friends','Friendship Jar','Profile'].includes(n.label)).map((item) => {
+        {nav.filter((n) => ['Dashboard','Rooms','Friends','Chat','Profile'].includes(n.label)).map((item) => {
           const Icon = item.icon;
           return (
             <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `flex flex-col items-center gap-1 py-2 rounded-xl text-[11px] font-semibold ${isActive ? 'text-lavender-dark bg-lavender-light/70' : 'text-ink/55'}`}>
