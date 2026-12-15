@@ -88,7 +88,7 @@ const upsertSchema = z.object({
 router.post(
   '/room/:roomId',
   asyncHandler(async (req: AuthRequest, res) => {
-    const { roomId } = req.params;
+    const roomId = String(req.params.roomId);
     await requireMembership(roomId, req.userId!);
     const data = upsertSchema.parse(req.body);
     if (!isValidDate(data.date)) throw new AppError('Invalid date format', 400);
@@ -174,7 +174,7 @@ router.post(
 router.get(
   '/room/:roomId',
   asyncHandler(async (req: AuthRequest, res) => {
-    const { roomId } = req.params;
+    const roomId = String(req.params.roomId);
     await requireMembership(roomId, req.userId!);
     const month = String(req.query.month || ''); // YYYY-MM
     const q: any = { room: roomId };
@@ -193,7 +193,7 @@ router.get(
 router.get(
   '/room/:roomId/history',
   asyncHandler(async (req: AuthRequest, res) => {
-    const { roomId } = req.params;
+    const roomId = String(req.params.roomId);
     await requireMembership(roomId, req.userId!);
     const { person, mood, q, sort, page = '1', limit = '20' } = req.query as any;
     const filter: any = { room: roomId };
@@ -219,7 +219,7 @@ router.get(
 router.delete(
   '/:ratingId',
   asyncHandler(async (req: AuthRequest, res) => {
-    const rating = await Rating.findById(req.params.ratingId);
+    const rating = await Rating.findById(String(req.params.ratingId));
     if (!rating) throw new AppError('Rating not found', 404);
     const membership = await requireMembership(rating.room.toString(), req.userId!);
     const isAuthor = rating.author.toString() === req.userId;

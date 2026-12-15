@@ -38,7 +38,7 @@ router.post(
 router.post(
   '/:id/read',
   asyncHandler(async (req: AuthRequest, res) => {
-    await Notification.updateOne({ _id: req.params.id, user: req.userId }, { $set: { readAt: new Date() } });
+    await Notification.updateOne({ _id: String(req.params.id), user: req.userId }, { $set: { readAt: new Date() } });
     res.json({ ok: true });
   })
 );

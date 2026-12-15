@@ -53,7 +53,7 @@ router.get(
   '/:userId/messages',
   asyncHandler(async (req: AuthRequest, res) => {
     const me = req.userId!;
-    const otherId = req.params.userId;
+    const otherId = String(req.params.userId);
     await requireFriendship(me, otherId);
     const key = pairKey(me, otherId);
     const messages = await Message.find({ conversationKey: key }).sort({ createdAt: 1 }).limit(200);
@@ -77,7 +77,7 @@ router.post(
   '/:userId/messages',
   asyncHandler(async (req: AuthRequest, res) => {
     const me = req.userId!;
-    const otherId = req.params.userId;
+    const otherId = String(req.params.userId);
     await requireFriendship(me, otherId);
     const { text } = z.object({ text: z.string().min(1).max(2000) }).parse(req.body);
     const msg = await Message.create({

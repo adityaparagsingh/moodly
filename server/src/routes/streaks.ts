@@ -11,7 +11,7 @@ router.use(requireAuth);
 router.get(
   '/room/:roomId/me',
   asyncHandler(async (req: AuthRequest, res) => {
-    const { roomId } = req.params;
+    const roomId = String(req.params.roomId);
     const member = await RoomMember.findOne({ room: roomId, user: req.userId });
     if (!member) throw new AppError('Not a member', 403);
     const streak = await Streak.findOne({ room: roomId, user: req.userId });

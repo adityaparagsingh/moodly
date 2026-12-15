@@ -20,7 +20,7 @@ async function requireMembership(roomId: string, userId: string) {
 router.get(
   '/room/:roomId',
   asyncHandler(async (req: AuthRequest, res) => {
-    const { roomId } = req.params;
+    const roomId = String(req.params.roomId);
     await requireMembership(roomId, req.userId!);
     const { month, author, mood, person } = req.query as any;
     const q: any = { room: roomId, visibility: 'room' };
@@ -40,7 +40,7 @@ router.get(
 router.get(
   '/room/:roomId/random',
   asyncHandler(async (req: AuthRequest, res) => {
-    const { roomId } = req.params;
+    const roomId = String(req.params.roomId);
     await requireMembership(roomId, req.userId!);
     const count = await FriendshipMemory.countDocuments({ room: roomId, visibility: 'room' });
     if (count === 0) return res.json({ memory: null });
@@ -56,7 +56,7 @@ router.get(
 router.post(
   '/room/:roomId',
   asyncHandler(async (req: AuthRequest, res) => {
-    const { roomId } = req.params;
+    const roomId = String(req.params.roomId);
     await requireMembership(roomId, req.userId!);
     const data = z
       .object({
@@ -103,7 +103,7 @@ router.post(
 router.delete(
   '/:memoryId',
   asyncHandler(async (req: AuthRequest, res) => {
-    const mem = await FriendshipMemory.findById(req.params.memoryId);
+    const mem = await FriendshipMemory.findById(String(req.params.memoryId));
     if (!mem) throw new AppError('Memory not found', 404);
     const membership = await requireMembership(mem.room.toString(), req.userId!);
     const isAuthor = mem.author.toString() === req.userId;

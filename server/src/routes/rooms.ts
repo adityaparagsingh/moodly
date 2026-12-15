@@ -64,7 +64,7 @@ router.get(
 router.get(
   '/:roomId',
   asyncHandler(async (req: AuthRequest, res) => {
-    const { roomId } = req.params;
+    const roomId = String(req.params.roomId);
     const membership = await requireMembership(roomId, req.userId!);
     const room = await Room.findById(roomId);
     if (!room) throw new AppError('Room not found', 404);
@@ -93,7 +93,7 @@ router.get(
 router.patch(
   '/:roomId',
   asyncHandler(async (req: AuthRequest, res) => {
-    const { roomId } = req.params;
+    const roomId = String(req.params.roomId);
     const membership = await requireMembership(roomId, req.userId!);
     if (membership.role !== 'owner') throw new AppError('Only the owner can edit the room', 403);
     const data = z
@@ -114,7 +114,7 @@ router.patch(
 router.post(
   '/:roomId/invitations',
   asyncHandler(async (req: AuthRequest, res) => {
-    const { roomId } = req.params;
+    const roomId = String(req.params.roomId);
     const membership = await requireMembership(roomId, req.userId!);
     if (membership.role !== 'owner') throw new AppError('Only the owner can manage invitations', 403);
     // revoke previous active ones
@@ -127,7 +127,7 @@ router.post(
 router.post(
   '/:roomId/invitations/revoke',
   asyncHandler(async (req: AuthRequest, res) => {
-    const { roomId } = req.params;
+    const roomId = String(req.params.roomId);
     const membership = await requireMembership(roomId, req.userId!);
     if (membership.role !== 'owner') throw new AppError('Only the owner can manage invitations', 403);
     await Invitation.updateMany({ room: roomId, revokedAt: null }, { $set: { revokedAt: new Date() } });
@@ -138,7 +138,7 @@ router.post(
 router.get(
   '/join/:token/info',
   asyncHandler(async (req: AuthRequest, res) => {
-    const invite = await Invitation.findOne({ token: req.params.token }).populate('room');
+    const invite = await Invitation.findOne({ token: String(req.params.token) }).populate('room');
     if (!invite || invite.revokedAt) throw new AppError('This invite link is invalid or has been revoked', 404);
     if (invite.expiresAt && invite.expiresAt < new Date()) throw new AppError('This invite link has expired', 410);
     const room: any = invite.room;
@@ -150,7 +150,7 @@ router.get(
 router.post(
   '/join/:token',
   asyncHandler(async (req: AuthRequest, res) => {
-    const invite = await Invitation.findOne({ token: req.params.token });
+    const invite = await Invitation.findOne({ token: String(req.params.token) });
     if (!invite || invite.revokedAt) throw new AppError('This invite link is invalid or has been revoked', 404);
     if (invite.expiresAt && invite.expiresAt < new Date()) throw new AppError('This invite link has expired', 410);
     if (invite.maxUses && invite.uses >= invite.maxUses) throw new AppError('This invite link has reached its limit', 410);
@@ -183,7 +183,7 @@ router.post(
 router.post(
   '/:roomId/members/:memberId/role',
   asyncHandler(async (req: AuthRequest, res) => {
-    const { roomId, memberId } = req.params;
+    const roomId = String(req.params.roomId); const memberId = String(req.params.memberId);
     const me = await requireMembership(roomId, req.userId!);
     if (me.role !== 'owner') throw new AppError('Only the owner can change roles', 403);
     const { role } = z.object({ role: z.enum(['moderator', 'member']) }).parse(req.body);
@@ -199,7 +199,7 @@ router.post(
 router.delete(
   '/:roomId/members/:memberId',
   asyncHandler(async (req: AuthRequest, res) => {
-    const { roomId, memberId } = req.params;
+    const roomId = String(req.params.roomId); const memberId = String(req.params.memberId);
     const me = await requireMembership(roomId, req.userId!);
     const target = await RoomMember.findOne({ room: roomId, user: memberId });
     if (!target) throw new AppError('Member not found', 404);
@@ -226,7 +226,7 @@ router.delete(
 router.delete(
   '/:roomId',
   asyncHandler(async (req: AuthRequest, res) => {
-    const { roomId } = req.params;
+    const roomId = String(req.params.roomId);
     const me = await requireMembership(roomId, req.userId!);
     if (me.role !== 'owner') throw new AppError('Only the owner can delete the room', 403);
     await RoomMember.deleteMany({ room: roomId });

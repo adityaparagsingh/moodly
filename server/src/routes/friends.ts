@@ -97,7 +97,7 @@ router.get(
 router.post(
   '/requests/:id/accept',
   asyncHandler(async (req: AuthRequest, res) => {
-    const fr = await FriendRequest.findOne({ _id: req.params.id, to: req.userId, status: 'pending' });
+    const fr = await FriendRequest.findOne({ _id: String(req.params.id), to: req.userId, status: 'pending' });
     if (!fr) throw new AppError('Request not found', 404);
     fr.status = 'accepted';
     await fr.save();
@@ -117,7 +117,7 @@ router.post(
 router.post(
   '/requests/:id/reject',
   asyncHandler(async (req: AuthRequest, res) => {
-    const fr = await FriendRequest.findOne({ _id: req.params.id, to: req.userId, status: 'pending' });
+    const fr = await FriendRequest.findOne({ _id: String(req.params.id), to: req.userId, status: 'pending' });
     if (!fr) throw new AppError('Request not found', 404);
     fr.status = 'rejected';
     await fr.save();
@@ -128,7 +128,7 @@ router.post(
 router.post(
   '/requests/:id/cancel',
   asyncHandler(async (req: AuthRequest, res) => {
-    const fr = await FriendRequest.findOne({ _id: req.params.id, from: req.userId, status: 'pending' });
+    const fr = await FriendRequest.findOne({ _id: String(req.params.id), from: req.userId, status: 'pending' });
     if (!fr) throw new AppError('Request not found', 404);
     fr.status = 'cancelled';
     await fr.save();
@@ -151,7 +151,7 @@ router.get(
 router.delete(
   '/:userId',
   asyncHandler(async (req: AuthRequest, res) => {
-    const otherId = req.params.userId;
+    const otherId = String(req.params.userId);
     await Friendship.deleteOne({ pairKey: pairKey(req.userId!, otherId) });
     // also clean pending requests between them
     await FriendRequest.deleteMany({

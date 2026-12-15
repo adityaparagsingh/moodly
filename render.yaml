@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: moodly-api
+    env: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false
+      - key: INVITE_BASE_URL
+        sync: false
+      - key: COOKIE_NAME
+        value: moodly_token

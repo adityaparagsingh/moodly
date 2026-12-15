@@ -42,7 +42,7 @@ router.get(
 router.get(
   '/room/:roomId',
   asyncHandler(async (req: AuthRequest, res) => {
-    const { roomId } = req.params;
+    const roomId = String(req.params.roomId);
     await requireMembership(roomId, req.userId!);
     const stickers = await CustomSticker.find({ room: roomId, visibility: 'room' })
       .populate('creator', 'username displayName avatarUrl')
@@ -120,7 +120,7 @@ router.post(
 router.patch(
   '/:id',
   asyncHandler(async (req: AuthRequest, res) => {
-    const sticker = await CustomSticker.findById(req.params.id);
+    const sticker = await CustomSticker.findById(String(req.params.id));
     if (!sticker) throw new AppError('Sticker not found', 404);
     if (sticker.creator.toString() !== req.userId) throw new AppError('Not allowed', 403);
     const data = z
@@ -135,7 +135,7 @@ router.patch(
 router.delete(
   '/:id',
   asyncHandler(async (req: AuthRequest, res) => {
-    const sticker = await CustomSticker.findById(req.params.id);
+    const sticker = await CustomSticker.findById(String(req.params.id));
     if (!sticker) throw new AppError('Sticker not found', 404);
     const isCreator = sticker.creator.toString() === req.userId;
     let canModerate = false;
@@ -154,7 +154,7 @@ router.delete(
 router.post(
   '/:id/favorite',
   asyncHandler(async (req: AuthRequest, res) => {
-    await StickerFavorite.updateOne({ user: req.userId, sticker: req.params.id }, { $setOnInsert: { user: req.userId, sticker: req.params.id } }, { upsert: true });
+    await StickerFavorite.updateOne({ user: req.userId, sticker: String(req.params.id) }, { $setOnInsert: { user: req.userId, sticker: String(req.params.id) } }, { upsert: true });
     res.json({ ok: true });
   })
 );
@@ -162,7 +162,7 @@ router.post(
 router.delete(
   '/:id/favorite',
   asyncHandler(async (req: AuthRequest, res) => {
-    await StickerFavorite.deleteOne({ user: req.userId, sticker: req.params.id });
+    await StickerFavorite.deleteOne({ user: req.userId, sticker: String(req.params.id) });
     res.json({ ok: true });
   })
 );

@@ -58,7 +58,7 @@ router.post(
 router.get(
   '/:username/profile',
   asyncHandler(async (req: AuthRequest, res) => {
-    const user = await User.findOne({ username: req.params.username.toLowerCase() });
+    const user = await User.findOne({ username: String(req.params.username).toLowerCase() });
     if (!user) throw new AppError('User not found', 404);
     const Friendship = (await import('../models/Friendship.js')).Friendship;
     const friendships = await Friendship.find({ users: user._id }).populate('users', 'fullName username displayName avatarUrl bio');
@@ -73,7 +73,7 @@ router.get(
 router.get(
   '/:username',
   asyncHandler(async (req: AuthRequest, res) => {
-    const user = await User.findOne({ username: req.params.username.toLowerCase() });
+    const user = await User.findOne({ username: String(req.params.username).toLowerCase() });
     if (!user) throw new AppError('User not found', 404);
     res.json({ user: sanitizeUser(user) });
   })
