@@ -2,15 +2,15 @@
 
 **A little space for your favorite people.**
 
-Moodly is a cute full-stack social web app for friendships: rooms, mood ratings, notes, a Friendship Jar of memories, custom emoji stickers, streaks, and notifications.
+Moodly is a cute full-stack social web app for friendships:  mood ratings, notes, a Friendship Jar of memories, custom emoji stickers, streaks, and notifications.
 
 ## Architecture & implementation plan
 
 ### Product goals
-- Social friendship spaces (rooms) with invite links
+- Social friendship spaces with invite links
 - Mood tracking between friends using a 1–5 emoji scale
 - Personal notes + memory saving (Friendship Jar)
-- Custom emoji stickers (personal + room-shared)
+- Custom emoji stickers (personal )
 - Streak tracking per room/day
 - Notifications and responsive, cute UI
 
@@ -31,7 +31,7 @@ moodly/
       context/            # AuthContext
       layouts/            # AppLayout (sidebar + mobile nav)
       lib/                # API client
-      pages/              # Landing, Auth, Dashboard, Friends, Rooms, RoomDetail, Jar, Stickers, Notifications, Profile
+      pages/              # Landing, Auth, Dashboard, Friends, Jar, Stickers, Notifications, Profile
       styles/             # Tailwind styles
       types/              # Shared TS types
   server/                 # Express API
@@ -39,7 +39,7 @@ moodly/
       config/             # env validation, DB connection
       middleware/         # auth, error handler
       models/             # Mongoose schemas
-      routes/             # auth, users, friends, rooms, ratings, memories, stickers, notifications, streaks, dashboard
+      routes/             # auth, users, friends, ratings, memories, stickers, notifications, streaks, dashboard
       utils/              # helpers (token/cookie, mood map)
   docs/
 ```
@@ -48,7 +48,7 @@ moodly/
 - **Users**: identity, profile, password hash, preferences
 - **FriendRequest**: from/to/status (pending/accepted/rejected/cancelled)
 - **Friendship**: unique pairKey for accepted friends
-- **Room**: name/description/emoji/owner/settings
+- **Room**: name/description/emoji/owner/settings   (OPTIONAL)
 - **RoomMember**: room/user/role (owner/moderator/member)
 - **Invitation**: room/token/expiry/revoked/uses
 - **Rating**: room/author/target/date/moodValue/moodEmoji/note/sticker snapshot (unique per author+target+room+date)
@@ -64,7 +64,7 @@ moodly/
 - `POST /api/rooms`, `GET /api/rooms`, `GET /api/rooms/:roomId`, join by invite, invitations, member role/remove
 - `POST /api/ratings/room/:roomId`, `GET /api/ratings/room/:roomId?month=YYYY-MM`, history, delete
 - `GET/POST /api/memories/room/:roomId`, `GET /api/memories/room/:roomId/random`, delete
-- `GET/POST /api/stickers/*` (mine, room, upload, favorite, delete)
+- `GET/POST /api/stickers/*` (mine, upload, favorite, delete)
 - `GET /api/notifications`, mark read
 - `GET /api/streaks/room/:roomId/me`
 - `GET /api/dashboard`
